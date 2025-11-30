@@ -135,18 +135,22 @@ This runs the Jest test suite for the Service logic.
 
 - [ ] Authentication/Authorization
 - [ ] Pagination
-- [ ] Filtering/Sorting
+- [x] Filtering/Sorting (Implemented `userId` filter for Todo list)
 - [ ] Rate Limiting
-- [x] Logging
+- [x] Logging (Scheduler activity and Server startup logs)
 - [ ] Docker Setup
 - [ ] Environment Configuration
 - [ ] Integration Tests
 - [ ] API Documentation
 - [ ] Health Check Endpoint
-- [x] Other: Refactored Repository Pattern for Safety
+- [x] Other: **Strict Input Validation** (Prevented empty titles & invalid user IDs)
+- [x] Other: **Refactored Repository Pattern** (Fixed reference vs value bugs for data safety)
 
 ### Details
-I focused on code correctness and passing tests. While I didn't add external libraries for logging, I ensured the Scheduler logs its startup and errors to the console to assist with debugging. 
+I prioritized **Data Integrity** and **Core Logic Correctness** over adding infrastructure complexity.
+1. **Filtering:** Implemented query parameter handling (`?userId=...`) to filter Todos.
+2. **Repository Safety:** Refactored the In-Memory storage to return deep copies of objects. This prevents "Ghost Updates" where modifying a service object accidentally mutates the database without saving.
+3. **Validation:** Added guard clauses in the Service layer to reject invalid payloads immediately (Fail Fast strategy).
 
 ---
 
