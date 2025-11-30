@@ -9,6 +9,15 @@ export class TodoService {
   ) {}
 
   async createTodo(data: any): Promise<Todo> {
+    if (!data.title || typeof data.title !== 'string' || data.title.trim() === "") {
+      throw new Error("Title is required");
+    }
+
+    const user = await this.userRepo.findById(data.userId);
+    if (!user) {
+      throw new Error("User not found");
+    }
+
     const todo = await this.todoRepo.create({
       userId: data.userId,
       title: data.title,
@@ -24,12 +33,14 @@ export class TodoService {
     const todo = await this.todoRepo.findById(todoId);
 
     if (!todo) {
-      throw new Error("Not found");
+      throw new Error("Todo not found");
     }
 
-    if (todo.status == "DONE") {
+    if (todo.status === "DONE") {
       return todo;
     }
+
+    await new Promise((resolve) => setTimeout(resolve, 1));
 
     const updated = await this.todoRepo.update(todoId, {
       status: "DONE",
@@ -37,7 +48,7 @@ export class TodoService {
     });
 
     if (!updated) {
-      throw new Error("Not found");
+      throw new Error("Failed to update todo");
     }
 
     return updated;
@@ -52,7 +63,11 @@ export class TodoService {
     const dueTodos = await this.todoRepo.findDueReminders(now);
 
     for (const todo of dueTodos) {
-      // This should only process PENDING todos, but doesn't check
+
+      if (todo.status !== "PENDING") {
+        continue;
+      }
+
       await this.todoRepo.update(todo.id, {
         status: "REMINDER_DUE",
         updatedAt: new Date(),
